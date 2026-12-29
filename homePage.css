@@ -246,3 +246,34 @@ body {
     color: #cbd5e1;
     font-family: monospace; 
 }
+
+/* Ticker destinations: each link is an explicit user-initiated navigation. */
+.ticker-label { display: block; margin: 0 0 8px; color: var(--text); font-weight: 600; }
+.ticker-fields { display: flex; gap: 10px; align-items: stretch; }
+.ticker-fields input { min-width: 0; flex: 1; }
+.ticker-submit, .ticker-results a {
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    background: var(--glass);
+    color: var(--accent);
+    padding: 10px 18px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+}
+.ticker-submit:hover, .ticker-results a:hover { background: #17334a; color: white; }
+.search-container input:focus-visible, .ticker-submit:focus-visible, .ticker-results a:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+}
+.ticker-help, .ticker-status { margin-top: 8px; font-size: 0.9rem; color: var(--text); }
+.ticker-status { overflow-wrap: anywhere; }
+.ticker-results { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.ticker-results[hidden] { display: none; }
+#tickerInput[aria-invalid="true"] { border-color: #fca5a5; }
+@media (max-width: 480px) {
+    .ticker-fields { flex-direction: column; }
+    .ticker-submit { min-height: 44px; }
+    .ticker-results a { flex: 1 1 auto; text-align: center; }
+}

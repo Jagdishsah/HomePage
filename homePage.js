@@ -86,20 +86,46 @@ updateGreeting();
 
 
 // ==========================================
-// --- MULTI-TAB TICKER SEARCH ---
+// --- TICKER RESEARCH LINKS ---
 // ==========================================
 const searchForm = document.getElementById('tickerSearchForm');
 const tickerInput = document.getElementById('tickerInput');
+const tickerResults = document.getElementById('tickerResults');
+const tickerStatus = document.getElementById('tickerStatus');
+const tickerAlpha = document.getElementById('tickerAlpha');
+const tickerChukul = document.getElementById('tickerChukul');
 
-if (searchForm) {
-    searchForm.addEventListener('submit', function(e) {
-        e.preventDefault(); 
+function clearTickerResults() {
+    tickerResults.hidden = true;
+    tickerAlpha.removeAttribute('href');
+    tickerChukul.removeAttribute('href');
+}
+if (searchForm && tickerInput && tickerResults && tickerStatus && tickerAlpha && tickerChukul) {
+    tickerInput.addEventListener('input', () => {
+        clearTickerResults();
+        tickerInput.removeAttribute('aria-invalid');
+        tickerStatus.textContent = '';
+    });
+    searchForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        clearTickerResults();
         const ticker = tickerInput.value.trim().toUpperCase();
-        if (ticker) {
-            window.open(`https://nepsealpha.com/search?q=${ticker}`, '_blank');
-            window.open(`https://chukul.com/stock-profile?symbol=${ticker}`, '_blank');
-            tickerInput.value = '';
+        if (!/^[A-Z0-9][A-Z0-9._-]{0,31}$/.test(ticker)) {
+            tickerInput.setAttribute('aria-invalid', 'true');
+            tickerStatus.textContent = 'Enter a ticker using 1–32 letters, digits, dots, underscores or hyphens; start with a letter or digit.';
+            tickerInput.focus();
+            return;
         }
+        tickerInput.removeAttribute('aria-invalid');
+        tickerInput.value = ticker;
+        const alpha = new URL('https://nepsealpha.com/search');
+        alpha.searchParams.set('q', ticker);
+        const chukul = new URL('https://chukul.com/stock-profile');
+        chukul.searchParams.set('symbol', ticker);
+        tickerAlpha.href = alpha.href;
+        tickerChukul.href = chukul.href;
+        tickerStatus.textContent = 'Research links for ' + ticker + '. Choose a site to open in a new tab.';
+        tickerResults.hidden = false;
     });
 }
 
