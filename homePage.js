@@ -44,8 +44,7 @@ const hourHand = document.getElementById('hourHand');
 const minuteHand = document.getElementById('minuteHand');
 const secondHand = document.getElementById('secondHand');
 
-function setClock() {
-    const currentDate = new Date();
+function setClock(currentDate) {
     const secondsRatio = currentDate.getSeconds() / 60;
     const minutesRatio = (secondsRatio + currentDate.getMinutes()) / 60;
     const hoursRatio = (minutesRatio + currentDate.getHours()) / 12;
@@ -54,15 +53,16 @@ function setClock() {
     if (minuteHand) minuteHand.style.transform = `rotate(${minutesRatio * 360}deg)`;
     if (hourHand) hourHand.style.transform = `rotate(${hoursRatio * 360}deg)`;
 }
-setInterval(setClock, 1000);
-setClock(); 
+
 
 
 // ==========================================
 // --- DYNAMIC TERMINAL GREETING ---
 // ==========================================
-function updateGreeting() {
-    const hour = new Date().getHours();
+let lastGreeting = null;
+let lastGreetingDate = null;
+function updateGreeting(currentDate) {
+    const hour = currentDate.getHours();
     const greetingText = document.getElementById('greetingText');
     const greetingSubtext = document.getElementById('greetingSubtext');
     
@@ -75,14 +75,27 @@ function updateGreeting() {
         greeting = 'Good Afternoon';
     }
 
-    greetingText.innerHTML = `${greeting}, <span class="highlight">Analyst</span>.`;
-    
-    const dateOpts = { weekday: 'long', month: 'long', day: 'numeric' };
-    const dateString = new Date().toLocaleDateString('en-US', dateOpts);
-    
-    greetingSubtext.innerText = `Today is ${dateString}. Market connections are standing by.`;
+    if (greeting !== lastGreeting) {
+        greetingText.innerHTML = `${greeting}, <span class="highlight">Analyst</span>.`;
+        lastGreeting = greeting;
+    }
+    const dateKey = `${currentDate.getFullYear()}-${currentDate.getMonth()}-${currentDate.getDate()}`;
+    if (dateKey !== lastGreetingDate) {
+        const dateOpts = { weekday: 'long', month: 'long', day: 'numeric' };
+        const dateString = currentDate.toLocaleDateString('en-US', dateOpts);
+        greetingSubtext.innerText = `Today is ${dateString}. Market connections are standing by.`;
+        lastGreetingDate = dateKey;
+    }
 }
-updateGreeting();
+
+// Use one browser-local instant for both displays, including after a suspended tab resumes.
+function refreshDashboard() {
+    const now = new Date();
+    setClock(now);
+    updateGreeting(now);
+}
+refreshDashboard();
+setInterval(refreshDashboard, 1000);
 
 
 // ==========================================
